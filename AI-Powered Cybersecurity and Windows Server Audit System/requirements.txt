@@ -1,0 +1,2 @@
+Flask>=3.0
+psycopg[binary]>=3.2  # PostgreSQL backend (optional — SQLite is default, see DATABASE_URL in README)

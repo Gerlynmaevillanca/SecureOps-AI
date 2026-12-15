@@ -1,0 +1,144 @@
+{
+    "hostname":  "DESKTOP-BSPBINL",
+    "collected_at":  "2026-12-15T10:52:22.0456683+08:00",
+    "os":  {
+               "Caption":  "Microsoft Windows 11 Pro",
+               "Version":  "10.0.26300",
+               "BuildNumber":  "26300",
+               "LastBootUpTime":  "\/Date(1797229307500)\/",
+               "OSArchitecture":  "64-bit"
+           },
+    "hotfixes":  [
+                     {
+                         "HotFixID":  "KB5135566",
+                         "InstalledOn":  {
+                                             "value":  "\/Date(1797177600000)\/",
+                                             "DateTime":  "Monday, December 14, 2026 12:00:00 AM"
+                                         },
+                         "Description":  "Security Update"
+                     },
+                     {
+                         "HotFixID":  "KB5137299",
+                         "InstalledOn":  {
+                                             "value":  "\/Date(1797177600000)\/",
+                                             "DateTime":  "Monday, December 14, 2026 12:00:00 AM"
+                                         },
+                         "Description":  "Update"
+                     },
+                     {
+                         "HotFixID":  "KB5135565",
+                         "InstalledOn":  {
+                                             "value":  "\/Date(1796832000000)\/",
+                                             "DateTime":  "Thursday, December 10, 2026 12:00:00 AM"
+                                         },
+                         "Description":  "Security Update"
+                     },
+                     {
+                         "HotFixID":  "KB5121794",
+                         "InstalledOn":  {
+                                             "value":  "\/Date(1796140800000)\/",
+                                             "DateTime":  "Wednesday, December 2, 2026 12:00:00 AM"
+                                         },
+                         "Description":  "Update"
+                     },
+                     {
+                         "HotFixID":  "KB5132688",
+                         "InstalledOn":  {
+                                             "value":  "\/Date(1794672000000)\/",
+                                             "DateTime":  "Sunday, November 15, 2026 12:00:00 AM"
+                                         },
+                         "Description":  "Security Update"
+                     },
+                     {
+                         "HotFixID":  "KB5054156",
+                         "InstalledOn":  {
+                                             "value":  "\/Date(1780848000000)\/",
+                                             "DateTime":  "Monday, June 8, 2026 12:00:00 AM"
+                                         },
+                         "Description":  "Update"
+                     }
+                 ],
+    "firewall":  [
+                     {
+                         "Name":  "Domain",
+                         "Enabled":  1,
+                         "DefaultInboundAction":  0
+                     },
+                     {
+                         "Name":  "Private",
+                         "Enabled":  1,
+                         "DefaultInboundAction":  0
+                     },
+                     {
+                         "Name":  "Public",
+                         "Enabled":  1,
+                         "DefaultInboundAction":  0
+                     }
+                 ],
+    "password_policy":  {
+                            "raw":  "Force user logoff how long after time expires?:       Never\nMinimum password age (days):                          0\nMaximum password age (days):                          42\nMinimum password length:                              0\nLength of password history maintained:                None\nLockout threshold:                                    10\nLockout duration (minutes):                           10\nLockout observation window (minutes):                 10\nComputer role:                                        WORKSTATION\nThe command completed successfully.\n"
+                        },
+    "users":  [
+                  {
+                      "Name":  "Administrator",
+                      "Enabled":  false,
+                      "LastLogon":  null,
+                      "PasswordLastSet":  null,
+                      "PasswordExpires":  null
+                  },
+                  {
+                      "Name":  "CodexSandboxOffline",
+                      "Enabled":  true,
+                      "LastLogon":  null,
+                      "PasswordLastSet":  "\/Date(1789586848137)\/",
+                      "PasswordExpires":  null
+                  },
+                  {
+                      "Name":  "CodexSandboxOnline",
+                      "Enabled":  true,
+                      "LastLogon":  null,
+                      "PasswordLastSet":  "\/Date(1789586848193)\/",
+                      "PasswordExpires":  null
+                  },
+                  {
+                      "Name":  "DefaultAccount",
+                      "Enabled":  false,
+                      "LastLogon":  null,
+                      "PasswordLastSet":  null,
+                      "PasswordExpires":  null
+                  },
+                  {
+                      "Name":  "Guest",
+                      "Enabled":  false,
+                      "LastLogon":  null,
+                      "PasswordLastSet":  null,
+                      "PasswordExpires":  null
+                  },
+                  {
+                      "Name":  "HM TECH",
+                      "Enabled":  true,
+                      "LastLogon":  "\/Date(1797301702612)\/",
+                      "PasswordLastSet":  null,
+                      "PasswordExpires":  null
+                  },
+                  {
+                      "Name":  "WDAGUtilityAccount",
+                      "Enabled":  false,
+                      "LastLogon":  null,
+                      "PasswordLastSet":  "\/Date(1780936212154)\/",
+                      "PasswordExpires":  "\/Date(1784565012154)\/"
+                  }
+              ],
+    "groups":  [
+                   {
+                       "group":  "Administrators",
+                       "members":  [
+                                       "DESKTOP-BSPBINL\\Administrator",
+                                       "DESKTOP-BSPBINL\\HM TECH"
+                                   ]
+                   }
+               ],
+    "events":  [
+
+               ]
+}

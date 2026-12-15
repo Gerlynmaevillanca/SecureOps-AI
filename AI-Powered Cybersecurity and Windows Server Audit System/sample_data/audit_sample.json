@@ -1,0 +1,140 @@
+{
+  "hostname": "WIN-SRV2019-LAB",
+  "collected_at": "2026-10-15T09:53:44.611534+00:00",
+  "os": {
+    "Caption": "Microsoft Windows Server 2019 Standard",
+    "Version": "10.0.17763",
+    "BuildNumber": "17763",
+    "LastBootUpTime": "2026-06-17T09:53:44.611534+00:00",
+    "outdated": "uptime 120d, newest hotfix 200d old"
+  },
+  "hotfixes": [
+    {
+      "HotFixID": "KB5000001",
+      "InstalledOn": "2026-03-29T09:53:44.611534+00:00"
+    }
+  ],
+  "missing_updates": "KB5036896, KB5035855 pending (critical RCE)",
+  "pending_updates": 2,
+  "firewall": [
+    {
+      "Name": "Domain",
+      "Enabled": "True"
+    },
+    {
+      "Name": "Public",
+      "Enabled": "False"
+    },
+    {
+      "Name": "Private",
+      "Enabled": "False"
+    }
+  ],
+  "password_policy": {
+    "min_length": 6,
+    "max_age": 60,
+    "lockout_threshold": 0,
+    "raw": "Minimum password length 6, Maximum password age 60 days, Lockout threshold Never"
+  },
+  "users": [
+    {
+      "Name": "Administrator",
+      "Enabled": true,
+      "LastLogon": "2026-10-15T08:53:44.611534+00:00"
+    },
+    {
+      "Name": "old_intern",
+      "Enabled": true,
+      "LastLogon": "2026-07-12T09:53:44.611534+00:00"
+    },
+    {
+      "Name": "svc_backup",
+      "Enabled": true,
+      "LastLogon": null
+    }
+  ],
+  "groups": [
+    {
+      "group": "Administrators",
+      "members": [
+        "WIN-SRV2019-LAB\\Administrator",
+        "WIN-SRV2019-LAB\\jdoe",
+        "WIN-SRV2019-LAB\\old_intern",
+        "WIN-SRV2019-LAB\\temp_helpdesk",
+        "WIN-SRV2019-LAB\\svc_backup"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "event_id": 4625,
+      "time": "2026-10-15T09:33:44.611534+00:00",
+      "account": "victim",
+      "source_ip": "203.0.113.44",
+      "logon_type": "3"
+    },
+    {
+      "event_id": 4625,
+      "time": "2026-10-15T09:35:44.611534+00:00",
+      "account": "victim",
+      "source_ip": "203.0.113.44",
+      "logon_type": "3"
+    },
+    {
+      "event_id": 4625,
+      "time": "2026-10-15T09:37:44.611534+00:00",
+      "account": "victim",
+      "source_ip": "203.0.113.44",
+      "logon_type": "3"
+    },
+    {
+      "event_id": 4625,
+      "time": "2026-10-15T09:39:44.611534+00:00",
+      "account": "victim",
+      "source_ip": "203.0.113.44",
+      "logon_type": "3"
+    },
+    {
+      "event_id": 4625,
+      "time": "2026-10-15T09:41:44.611534+00:00",
+      "account": "victim",
+      "source_ip": "203.0.113.44",
+      "logon_type": "3"
+    },
+    {
+      "event_id": 4625,
+      "time": "2026-10-15T09:43:44.611534+00:00",
+      "account": "victim",
+      "source_ip": "203.0.113.44",
+      "logon_type": "3"
+    },
+    {
+      "event_id": 4625,
+      "time": "2026-10-15T09:45:44.611534+00:00",
+      "account": "victim",
+      "source_ip": "203.0.113.44",
+      "logon_type": "3"
+    },
+    {
+      "event_id": 4625,
+      "time": "2026-10-15T09:47:44.611534+00:00",
+      "account": "victim",
+      "source_ip": "203.0.113.44",
+      "logon_type": "3"
+    },
+    {
+      "event_id": 4624,
+      "time": "2026-10-14T02:30:44.611534+00:00",
+      "account": "admin",
+      "source_ip": "10.0.0.12",
+      "logon_type": "10"
+    },
+    {
+      "event_id": 4624,
+      "time": "2026-10-15T07:53:44.611534+00:00",
+      "account": "jdoe",
+      "source_ip": "10.0.0.15",
+      "logon_type": "2"
+    }
+  ]
+}

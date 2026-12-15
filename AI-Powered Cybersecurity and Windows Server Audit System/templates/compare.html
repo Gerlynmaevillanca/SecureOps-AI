@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SecureOps AI — Compare audits</title>
+<link rel="stylesheet" href="/static/style.css">
+<script>try{if(localStorage.getItem('so-theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+</head><body>
+<a class="skip" href="#cmpResults">Skip to comparison</a>
+<header class="top"><div class="logo">🛡️ SecureOps <span>AI</span><small>compare audits</small></div>
+<div style="margin-left:auto;display:flex;gap:8px"><button class="btn iconbtn" onclick="const h=document.documentElement;h.getAttribute('data-theme')==='light'?h.removeAttribute('data-theme'):h.setAttribute('data-theme','light')" title="Toggle light/dark theme" aria-label="Toggle theme">🌙</button><a class="btn" href="/">← Dashboard</a></div></header>
+<main>
+<div class="steps"><span class="steps-t">How to compare:</span>
+<span class="step"><b>1</b> Pick audit <b>A</b> (before)</span>
+<span class="step"><b>2</b> Pick audit <b>B</b> (after)</span>
+<span class="step"><b>3</b> Review what changed — improved or worsened</span></div>
+
+<form class="toolbar cmpform" method="get" action="/compare" aria-label="Choose two audits">
+<span class="tbgroup"><span class="tblabel">A — before</span>
+<select name="a" aria-label="First audit (before)">{% for x in audits %}<option value="{{ x.id }}" {% if x.id==a %}selected{% endif %}>#{{ x.id }} {{ x.hostname }} · {{ x.total }} findings</option>{% endfor %}</select>
+</span>
+<button class="btn" type="button" title="Swap A and B" aria-label="Swap audits" onclick="const f=this.form;const t=f.a.value;f.a.value=f.b.value;f.b.value=t;f.submit()">⇄ Swap</button>
+<span class="tbgroup"><span class="tblabel">B — after</span>
+<select name="b" aria-label="Second audit (after)">{% for x in audits %}<option value="{{ x.id }}" {% if x.id==b %}selected{% endif %}>#{{ x.id }} {{ x.hostname }} · {{ x.total }} findings</option>{% endfor %}</select>
+</span>
+<button class="btn pri" type="submit">Compare</button>
+</form>
+
+<div id="cmpResults">
+<div class="countline">{% set ch=rows|selectattr('changed')|list|length %}{{ ch }} of {{ rows|length }} checks differ between audit #{{ a }} and #{{ b }}.
+{% if ch %}<span class="chip">▼ appeared / severity changed</span>{% else %}<span class="chip">no differences</span>{% endif %}</div>
+{% for r in rows %}
+<div class="finding {% if r.a %}{{ r.a.severity }}{% elif r.b %}{{ r.b.severity }}{% endif %}" style="{% if not r.changed %}opacity:.7{% endif %}">
+<h4><span class="sevico" aria-hidden="true">{% if r.changed %}🔄{% else %}✔{% endif %}</span><span class="chip">{{ r.check_id }}</span>
+{% if r.changed %}<span class="sev">CHANGED</span>{% endif %}</h4>
+<div class="cmprow"><span class="cmpbadge">A #{{ a }}</span>{% if r.a %}<span class="sev">{{ r.a.severity }}</span><span>{{ r.a.title }}</span>{% else %}<span class="cmpnone">not found in this audit</span>{% endif %}</div>
+<div class="cmprow"><span class="cmpbadge">B #{{ b }}</span>{% if r.b %}<span class="sev">{{ r.b.severity }}</span><span>{{ r.b.title }}</span>{% else %}<span class="cmpnone">not found in this audit</span>{% endif %}</div>
+</div>
+{% endfor %}
+{% if not rows %}<div class="panel empty">Pick two audits above to compare their findings.</div>{% endif %}
+</div>
+<p class="filterhint">💡 Tip: compare the attack demo against a live collection to show the difference between a healthy and a breached host.</p>
+</main>
+<footer>SecureOps AI · read-only · no auto-remediation</footer>
+</body></html>

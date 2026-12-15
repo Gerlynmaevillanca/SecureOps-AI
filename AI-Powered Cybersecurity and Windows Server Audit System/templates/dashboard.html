@@ -1,0 +1,309 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SecureOps AI — SOC Dashboard</title><link rel="stylesheet" href="/static/style.css">
+<script>try{if(localStorage.getItem('so-theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+</head><body>
+<a class="skip" href="#cards">Skip to findings</a>
+<header class="top">
+<div class="logo">🛡️ SecureOps <span>AI</span><small>SOC dashboard</small></div>
+<div class="headgroup"><label class="headlbl" for="auditSel">📋 Audit</label>
+<form action="/" method="get" id="auditForm"><select id="auditSel" name="audit_id" onchange="this.form.submit()" title="Switch between stored audits">
+{% for a in audits %}<option value="{{ a.id }}" {% if a.id==audit_id %}selected{% endif %}>#{{ a.id }} {{ a.hostname }} · {{ a.total }} findings ({{ a.hi }} hi)</option>{% endfor %}
+</select></form></div>
+<div class="headhost"><span class="headlbl">Host</span><b>{{ host.hostname }}</b>
+<span class="badge {{ level }}" title="Overall risk: {{ score }} out of 100 ({{ level }})">{{ score }}/100 {{ level }}</span></div>
+<div class="themebtn">
+<button class="btn iconbtn" id="helpBtn" onclick="toggleHelp()" title="How to use this dashboard" aria-label="Help">❓</button>
+<button class="btn iconbtn" id="themeBtn" onclick="toggleTheme()" title="Toggle light/dark theme" aria-label="Toggle theme">🌙</button>
+</div>
+</header>
+<main>
+
+<div class="steps" id="steps" aria-label="Quick start guide">
+<span class="steps-t">Quick start:</span>
+<span class="step"><b>1</b> ⚡ Run live collection — audit this machine</span>
+<span class="step"><b>2</b> 🤖 Read the AI analysis — what matters first</span>
+<span class="step"><b>3</b> 📄 Export report / CSV · ⇄ Compare audits</span>
+<button class="steps-x" onclick="dismissSteps()" title="Hide this guide" aria-label="Dismiss guide">✕</button>
+</div>
+
+<div class="flow"><span class="pipeline">Event Logs → Python Collector → AI Analysis → Suspicious Pattern → Security Alert → Administrator Investigation</span>
+<span class="safety">🔒 Read-only · 🚫 No passwords collected · ✋ No auto-disable — admin approval required</span></div>
+
+<div class="kpis" role="group" aria-label="Risk summary — click a severity to filter">
+<div class="kpi risk" title="Overall risk score for this audit"><small>Overall risk</small><b>{{ score }}/100</b><span class="kpi-sub crit-text">{{ level }}</span><div class="gauge"><i style="width:{{ score }}%"></i></div></div>
+<div class="kpi" data-sev="Critical" role="button" tabindex="0" aria-pressed="false" onclick="toggleSev('Critical',this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSev('Critical',this)}" title="Click to show only Critical findings"><small>Critical</small><b>{{ counts.Critical }}</b><span class="kpi-sub">immediate</span></div>
+<div class="kpi" data-sev="High" role="button" tabindex="0" aria-pressed="false" onclick="toggleSev('High',this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSev('High',this)}" title="Click to show only High findings"><small>High</small><b>{{ counts.High }}</b><span class="kpi-sub">urgent</span></div>
+<div class="kpi" data-sev="Medium" role="button" tabindex="0" aria-pressed="false" onclick="toggleSev('Medium',this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSev('Medium',this)}" title="Click to show only Medium findings"><small>Medium</small><b>{{ counts.Medium }}</b><span class="kpi-sub">review</span></div>
+<div class="kpi" data-sev="Low" role="button" tabindex="0" aria-pressed="false" onclick="toggleSev('Low',this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSev('Low',this)}" title="Click to show only Low findings"><small>Low</small><b>{{ counts.Low }}</b><span class="kpi-sub">hygiene</span></div>
+</div>
+<div class="filterhint">💡 Click a severity tile to filter · press <kbd>/</kbd> to search · <b>Ack</b> marks reviewed (it never auto-fixes)</div>
+
+<div class="grid"><div>
+<div class="stickybar"><div class="row">
+<div class="searchwrap"><input type="text" id="q" placeholder="Search findings — title, evidence, AI text…  ( / )" oninput="filterCards()" aria-label="Search findings">
+<button class="clearq" id="clearq" onclick="clearSearch()" title="Clear search" aria-label="Clear search" hidden>✕</button></div>
+<select class="sortsel" id="sort" onchange="sortCards()" title="Sort findings" aria-label="Sort findings">
+<option value="sev">Severity first</option><option value="score">Score ↓</option><option value="az">Title A–Z</option>
+</select>
+<button id="hideAck" onclick="toggleHideAcked(this)" title="Hide findings you already acknowledged">Hide acked</button>
+<button onclick="setAllDetails(true)" title="Open every evidence block">Expand all</button>
+<button onclick="setAllDetails(false)" title="Close every evidence block">Collapse</button>
+<button class="clearbtn" id="clearFilters" onclick="clearFilters()" title="Reset search, severity and ack filters" hidden>Clear filters</button>
+</div><div class="countline" id="countline" role="status" aria-live="polite"></div></div>
+
+<section class="panel aipanel" aria-label="AI analysis">
+<h3>🤖 AI analysis <span class="chip aichip" id="aichip" title="AI runs offline by default; switches to the LLM automatically when configured">{{ ai_status.label }}</span>
+<button class="ghost" id="aiToggle" onclick="toggleAI()" title="Collapse/expand AI panel" aria-label="Collapse AI panel">▾</button></h3>
+<div id="aibody">
+<p class="ainarr">{{ ai.narrative }}</p>
+{% if ai.techniques %}<div class="ailabel">ATT&amp;CK techniques seen</div><div class="mitre">{% for t in ai.techniques %}<span class="chip">{{ t }}</span> {% endfor %}</div>{% endif %}
+{% if ai.correlations %}<div class="ailabel">Cross-check insights</div><ul class="corr">{% for c in ai.correlations %}<li>{{ c }}</li>{% endfor %}</ul>{% endif %}
+{% if ai.priorities %}<div class="ailabel">Do first — top {{ ai.priorities|length }}</div><div class="prio">
+{% for p in ai.priorities %}<span class="chip">{{ p.severity }} · {{ p.title }} ({{ p.score }})</span> {% endfor %}</div>{% endif %}
+
+{% if ai.attack_path and ai.attack_path.steps %}
+<div class="ailabel">🔗 Simulated attack path <span class="chip {% if ai.attack_path.viable %}chipbad{% else %}chipok{% endif %}">{% if ai.attack_path.viable %}viable chain{% else %}partial chain{% endif %}</span></div>
+<div class="atkpath">
+{% for s in ai.attack_path.steps %}
+<div class="atkstep"><span class="atknum" title="Tactic {{ s.tactic }}">{{ s.order }}</span>
+<div class="atkbody"><b>{{ s.stage }}</b> <span class="chip">{{ s.technique }}</span> <span class="sev {{ s.severity }}">{{ s.severity }} {{ s.score }}</span>
+<div class="atkev">{{ s.title }} — {{ s.evidence }}</div></div></div>
+{% endfor %}
+</div>
+<p class="atkdir">💡 {{ ai.attack_path.narrative }}</p>
+{% endif %}
+
+<div class="ailabel">💬 Ask the AI about this audit</div>
+<div class="chat">
+<div class="chatlog" id="chatlog" role="log" aria-live="polite">
+<div class="msg ai"><span class="msgsrc">SecureOps AI</span><div class="msgbody">Ask me anything about this audit — priorities, evidence, attack path, accounts, IPs. I answer offline by default and switch to the LLM automatically when configured.</div></div>
+</div>
+<div class="chatsug" id="chatsug">{% for s in suggestions %}<button type="button" class="chipsug">{{ s }}</button>{% endfor %}</div>
+<form class="chatin" id="chatform">
+<input type="text" id="chatq" placeholder="Ask: What should I fix first? Is the firewall off?…  (Enter to send)" autocomplete="off" maxlength="500" aria-label="Ask the AI a question">
+<button class="btn pri" type="submit" id="chatsend">Ask</button>
+</form>
+</div>
+</div>
+</section>
+
+<div class="toolbar" role="group" aria-label="Audit actions">
+<span class="tbgroup"><span class="tblabel">Audit</span>
+<button class="pri" id="liveBtn" onclick="runLive(this)" title="Run the PowerShell collector on this machine and analyze the result (up to 2 minutes)">⚡ Run live collection</button>
+<button onclick="loadDemo(this)" title="Load the bundled attack scenario: WIN-SRV2019-LAB with 8 findings">↻ Load attack demo</button>
+</span>
+<span class="tbgroup"><span class="tblabel">Output</span>
+<a class="btn" href="/report?audit_id={{ audit_id }}" title="Printable assessment report">📄 Report</a>
+<a class="btn" href="/export.csv?audit_id={{ audit_id }}" title="Download findings as spreadsheet">⬇ CSV</a>
+<a class="btn" href="/api/report?audit_id={{ audit_id }}" title="Raw JSON for this audit">{} JSON</a>
+<a class="btn" href="/compare?a={{ audit_id }}&b={{ audit_id }}" title="Compare this audit against another">⇄ Compare</a>
+</span>
+</div>
+
+<div id="cards">
+{% for f in findings %}
+<article class="finding {{ f.severity }}" data-sev="{{ f.severity }}" data-score="{{ f.score }}" data-title="{{ f.title|lower }}" data-ack="{{ f.status|default('open') }}" data-text="{{ (f.title+' '+f.details+' '+f.ai_summary)|lower }}" {% if (f.status|default('open'))=='acked' %}style="opacity:.45"{% endif %}>
+<h4><span class="sevico" aria-hidden="true">{% if f.severity=='Critical' %}🔴{% elif f.severity=='High' %}🟠{% elif f.severity=='Medium' %}🟡{% else %}🟢{% endif %}</span>{{ f.title }} <span class="ackbadge">{% if (f.status|default('open'))=='acked' %}<span class="sev">ACKED</span>{% endif %}</span></h4>
+<div class="meta"><span class="sev">{{ f.severity }} · {{ f.score }}</span><span class="chip">{{ f.check_id }}</span>
+<span class="scorelabel" title="Risk contribution of this finding">score {{ f.score }}/100</span>
+<button class="btn ackbtn" onclick="ackFinding({{ f.id }}, this)" title="Mark as reviewed — does not change the system">{% if (f.status|default('open'))=='acked' %}Reopen{% else %}Ack (admin){% endif %}</button></div>
+<div class="scorebar"><i style="width:{{ f.score }}%;background:var(--{% if f.severity=='Critical' %}crit{% elif f.severity=='High' %}high{% elif f.severity=='Medium' %}med{% else %}low{% endif %})"></i></div>
+<div class="aisum"><span class="ailabel">🤖 AI analysis</span>{{ f.ai_summary }}</div>
+<details><summary>🔎 Evidence &amp; recommended fix</summary>
+<div class="ev"><b>What was found:</b> {{ f.details }}</div>
+<div class="fx"><b>Fix — admin approval required:</b> {{ f.remediation }}</div>
+</details>
+</article>
+{% endfor %}
+{% if not findings %}<div class="panel empty">✅ <b>No findings</b> — this host passed all 8 checks.<br><small>Run another collection after any configuration change to confirm the clean state.</small></div>{% endif %}
+</div></div>
+<div>
+<div class="panel"><h3>Host details</h3><dl class="kv">
+<dt>Hostname</dt><dd>{{ host.hostname }}</dd><dt>Operating system</dt><dd>{{ host.os }} (build {{ host.build }})</dd>
+<dt>Collected</dt><dd>{{ host.collected }}</dd><dt>Users / Groups</dt><dd>{{ host.users }} / {{ host.groups }}</dd>
+<dt>Events / Hotfixes</dt><dd>{{ host.events }} / {{ host.hotfixes }}</dd>
+<dt>Firewall</dt><dd>{% if host.fw_disabled %}<span class="fwbad">⚠ Disabled: {{ host.fw_disabled|join(', ') }}</span>{% else %}<span class="fwok">✔ All {{ host.fw_total }} profiles on</span>{% endif %}</dd>
+</dl></div>
+<div class="panel"><h3>Risk mix</h3><div class="donut">
+<svg width="110" height="110" viewBox="0 0 36 36" role="img" aria-label="Risk score {{ score }} out of 100">{% set t=[counts.Critical+counts.High+counts.Medium+counts.Low,1]|max %}
+<circle cx="18" cy="18" r="15.9" fill="none" stroke="#263354" stroke-width="5"/>
+{% if t %}<circle cx="18" cy="18" r="15.9" fill="none" stroke="#f87171" stroke-width="5" stroke-dasharray="{{ (counts.Critical*100/t)|round(1) }} 100" stroke-dashoffset="25"/>
+<circle cx="18" cy="18" r="15.9" fill="none" stroke="#fb923c" stroke-width="5" stroke-dasharray="{{ (counts.High*100/t)|round(1) }} 100" stroke-dashoffset="{{ 25-(counts.Critical*100/t) }}"/>
+<circle cx="18" cy="18" r="15.9" fill="none" stroke="#facc15" stroke-width="5" stroke-dasharray="{{ (counts.Medium*100/t)|round(1) }} 100" stroke-dashoffset="{{ 25-((counts.Critical+counts.High)*100/t) }}"/>{% endif %}
+<text x="18" y="21" text-anchor="middle" fill="#e6ecf7" font-size="8" font-weight="800">{{ score }}</text></svg>
+<div class="legend"><div><b style="color:#f87171">■</b> Critical {{ counts.Critical }}</div>
+<div><b style="color:#fb923c">■</b> High {{ counts.High }}</div>
+<div><b style="color:#facc15">■</b> Medium {{ counts.Medium }}</div>
+<div><b style="color:#34d399">■</b> Low {{ counts.Low }}</div></div></div></div>
+<div class="panel"><h3>Logon timeline</h3><div class="bars" id="tl"></div>
+<div class="tllegend"><span><i class="dot ok"></i> successful (4624)</span> <span><i class="dot fail"></i> failed (4625)</span></div>
+<small style="color:var(--mut)">Last {{ events|length }} events from collector — hover a bar for counts.</small></div>
+<div class="panel"><h3>Security events <span class="chip">latest {{ events|length }}</span></h3>
+<div class="tablewrap"><table><thead><tr><th>ID</th><th>Time</th><th>Account</th><th>Source</th></tr></thead><tbody>
+{% for e in events|reverse %}{% if loop.index <= 20 %}
+<tr><td>{{ e.event_id }}</td><td>{{ e.time[:19] }}</td><td>{{ e.account or '—' }}</td><td>{{ e.source_ip or '—' }}</td></tr>
+{% endif %}{% endfor %}
+{% if not events %}<tr><td colspan="4">No events in this audit — run the collector as Administrator.</td></tr>{% endif %}
+</tbody></table></div></div>
+<div class="panel"><h3>Upload collector JSON</h3><p class="panelhint">Have a JSON file from <code>Collect-SecureOpsAudit.ps1</code>? Add it here (the <code>.json</code> it wrote, not the <code>.ps1</code> script itself).</p>
+<form class="upload" id="upForm" action="/upload" method="post" enctype="multipart/form-data">
+<input type="file" name="file" id="upFile" accept=".json,.txt,application/json" required onchange="document.getElementById('upName').textContent=this.files[0]?this.files[0].name:''" aria-label="Collector JSON file">
+<button class="btn pri" type="submit" id="upBtn">Analyze file</button><span id="upName" class="filename"></span></form>
+<div id="upErr" class="uperr" role="alert"></div>
+<p class="panelhint">Or drop the file into <code>data/inbox/</code>. PowerShell: <code>Collect-SecureOpsAudit.ps1 -OutFile audit.json</code> — or just click <b>⚡ Run live collection</b> above.</p></div>
+</div></div>
+</main><footer>SecureOps AI · read-only · WEF 2026: AI-assisted SOC is high-growth · no passwords collected · no auto-remediation</footer>
+
+<div class="helpbox" id="helpbox" hidden>
+<div class="helpcard" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+<h3 id="helpTitle">How to use this dashboard</h3>
+<ol>
+<li><b>⚡ Run live collection</b> audits the machine the app is running on (real data). <b>↻ Load attack demo</b> loads a simulated breached server so you always have something to show.</li>
+<li><b>🤖 AI analysis</b> explains in plain English what was found, which ATT&amp;CK techniques apply, and what to fix first.</li>
+<li><b>Click a severity tile</b> to filter findings · press <kbd>/</kbd> to search · sort and <b>Hide acked</b> live in the toolbar.</li>
+<li><b>Ack (admin)</b> only marks a finding as reviewed — it never changes the system. Fixes always need administrator approval.</li>
+<li><b>📄 Report / ⬇ CSV / {} JSON</b> export this audit; <b>⇄ Compare</b> shows what changed between two audits.</li>
+</ol>
+<button class="btn pri" onclick="toggleHelp()">Got it</button>
+</div>
+</div>
+
+<div id="toasts"></div>
+<script>
+const active=new Set();let hideAcked=false;
+try{hideAcked=localStorage.getItem('so-hideAcked')==='1';}catch(e){}
+if(hideAcked){const b=document.getElementById('hideAck');if(b)b.classList.add('on');}
+try{if(localStorage.getItem('so-steps')==='off')document.getElementById('steps').hidden=true;}catch(e){}
+function dismissSteps(){document.getElementById('steps').hidden=true;try{localStorage.setItem('so-steps','off');}catch(e){}}
+function toggleHelp(){const h=document.getElementById('helpbox');h.hidden=!h.hidden;if(!h.hidden)h.querySelector('button').focus();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const h=document.getElementById('helpbox');if(h&&!h.hidden)h.hidden=true;}});
+function toast(msg,kind){const t=document.createElement('div');t.className='toast '+(kind||'');t.textContent=msg;
+document.getElementById('toasts').appendChild(t);setTimeout(()=>t.remove(),4200);}
+function toggleTheme(){const h=document.documentElement;const light=h.getAttribute('data-theme')!=='light';
+if(light)h.setAttribute('data-theme','light');else h.removeAttribute('data-theme');
+try{localStorage.setItem('so-theme',light?'light':'dark');}catch(e){}
+document.getElementById('themeBtn').textContent=light?'☀️':'🌙';}
+(function(){try{if(localStorage.getItem('so-theme')==='light')document.getElementById('themeBtn').textContent='☀️';}catch(e){}})();
+function toggleAI(){const b=document.getElementById('aibody'),t=document.getElementById('aiToggle');
+const closed=b.hidden;b.hidden=!closed;t.textContent=closed?'▾':'▸';t.title=closed?'Collapse AI panel':'Expand AI panel';}
+// keep the AI mode chip live (offline engine <-> LLM), never blocks rendering
+(async function refreshAIChip(){
+const chip=document.getElementById('aichip');if(!chip)return;
+try{const r=await fetch('/api/ai-status');if(!r.ok)return;
+const s=await r.json();chip.textContent=s.label;
+chip.classList.toggle('online',s.state==='online');
+chip.title='Mode: '+s.mode+' · endpoint: '+s.endpoint+' · model: '+s.model+
+(s.last_error?' · last error: '+s.last_error:'');}catch(e){}
+setTimeout(refreshAIChip,30000);})();
+// --- AI chat: offline answers by default, LLM when configured; instant fallback ---
+function addMsg(kind,text,thinking){
+const log=document.getElementById('chatlog');
+const d=document.createElement('div');d.className='msg '+kind+(thinking?' thinking':'');
+const src=document.createElement('span');src.className='msgsrc';
+src.textContent=kind==='user'?'you':'SecureOps AI';
+const body=document.createElement('div');body.className='msgbody';body.textContent=text;
+d.appendChild(src);d.appendChild(body);log.appendChild(d);log.scrollTop=log.scrollHeight;
+return d;}
+async function askAI(pref){
+const input=document.getElementById('chatq');
+const q=(pref!==undefined&&pref!==null?pref:input.value).trim();
+if(!q)return false;
+const log=document.getElementById('chatlog');
+input.value='';
+addMsg('user',q);
+const wait=addMsg('ai','Thinking…',true);
+const btn=document.getElementById('chatsend');btn.disabled=true;
+try{
+const r=await fetch('/api/ai-chat',{method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({question:q,audit_id:{{ audit_id }}})});
+const d=await r.json().catch(()=>({}));
+if(!r.ok)throw new Error(d.error||('HTTP '+r.status));
+wait.querySelector('.msgbody').textContent=d.answer;
+const src=wait.querySelector('.msgsrc');
+src.textContent='SecureOps AI · '+(d.source==='llm'?'🟢 LLM online':'🟡 offline engine');
+wait.classList.toggle('llm',d.source==='llm');
+}catch(e){
+wait.querySelector('.msgbody').textContent='Sorry — I could not answer: '+e.message;
+wait.classList.add('err');}
+btn.disabled=false;log.scrollTop=log.scrollHeight;
+return false;}
+document.querySelectorAll('.chipsug').forEach(b=>b.addEventListener('click',()=>askAI(b.textContent)));
+document.getElementById('chatform').addEventListener('submit',ev=>{ev.preventDefault();askAI();});
+document.getElementById('chatq').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();askAI();}});
+function toggleSev(s,el){active.has(s)?active.delete(s):active.add(s);
+el.classList.toggle('on');el.setAttribute('aria-pressed',active.has(s));filterCards();}
+function toggleHideAcked(el){hideAcked=!hideAcked;el.classList.toggle('on');
+try{localStorage.setItem('so-hideAcked',hideAcked?'1':'0');}catch(e){}filterCards();}
+function clearSearch(){const q=document.getElementById('q');q.value='';q.focus();filterCards();}
+function clearFilters(){active.clear();document.getElementById('q').value='';
+hideAcked=false;const h=document.getElementById('hideAck');if(h)h.classList.remove('on');
+try{localStorage.setItem('so-hideAcked','0');}catch(e){}
+document.querySelectorAll('.kpi[data-sev]').forEach(k=>{k.classList.remove('on');k.setAttribute('aria-pressed','false');});
+filterCards();}
+function filterCards(){const q=(document.getElementById('q').value||'').toLowerCase();let shown=0,total=0;
+document.querySelectorAll('.finding').forEach(c=>{total++;const okS=!active.size||active.has(c.dataset.sev);
+const okQ=!q||c.dataset.text.includes(q);const okA=!hideAcked||c.dataset.ack!=='acked';
+const vis=okS&&okQ&&okA;c.style.display=vis?'':'none';if(vis)shown++;});
+const bits=[];
+if(active.size)bits.push([...active].join(', '));
+if(q)bits.push('search “'+q+'”');
+if(hideAcked)bits.push('ack hidden');
+document.getElementById('countline').textContent='Showing '+shown+' of '+total+' findings'+(bits.length?' · filters: '+bits.join(' · '):'');
+const anyFilter=!!(q||active.size||hideAcked);
+document.getElementById('clearq').hidden=!q;
+document.getElementById('clearFilters').hidden=!anyFilter;}
+const SEVRANK={Critical:0,High:1,Medium:2,Low:3};
+function sortCards(){const mode=document.getElementById('sort').value;const box=document.getElementById('cards');
+[...box.children].filter(c=>c.classList.contains('finding')).sort((a,b)=>{
+if(mode==='score')return(+b.dataset.score)-(+a.dataset.score);
+if(mode==='az')return a.dataset.title.localeCompare(b.dataset.title);
+return (SEVRANK[a.dataset.sev]-SEVRANK[b.dataset.sev])||((+b.dataset.score)-(+a.dataset.score));}).forEach(c=>box.appendChild(c));}
+function setAllDetails(open){document.querySelectorAll('#cards details').forEach(d=>d.open=open);}
+async function ackFinding(id,btn){const card=btn.closest('.finding');const toAck=card.dataset.ack!=='acked';
+btn.disabled=true;try{const r=await fetch('/api/ack/'+id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:toAck?'acked':'open'})});
+if(!r.ok)throw new Error('HTTP '+r.status);
+card.dataset.ack=toAck?'acked':'open';card.style.opacity=toAck?'.45':'1';
+card.querySelector('.ackbadge').innerHTML=toAck?'<span class="sev">ACKED</span>':'';
+btn.textContent=toAck?'Reopen':'Ack (admin)';filterCards();
+toast(toAck?'Finding acknowledged — remediation still needs admin approval.':'Finding reopened.','ok');
+}catch(e){toast('Ack failed: '+e.message,'err');}btn.disabled=false;}
+async function loadDemo(btn){btn.disabled=true;const old=btn.innerHTML;btn.innerHTML='<span class="spin"></span> Analyzing…';
+try{const r=await fetch('/api/analyze-sample',{method:'POST'});if(!r.ok)throw new Error('HTTP '+r.status);
+const d=await r.json();location.href='/?audit_id='+d.audit_id;
+}catch(e){toast('Demo failed: '+e.message,'err');btn.disabled=false;btn.innerHTML=old;}}
+async function runLive(btn){btn.disabled=true;const old=btn.innerHTML;btn.innerHTML='<span class="spin"></span> Collecting from this host… (up to 2 min)';
+try{const r=await fetch('/api/collect',{method:'POST'});const d=await r.json().catch(()=>({error:'bad response'}));
+if(!r.ok||!d.ok)throw new Error(d.error||('HTTP '+r.status));
+toast('Collected from '+d.hostname+': '+d.findings_count+' finding(s), risk '+d.score+'/100','ok');
+location.href='/?audit_id='+d.audit_id;
+}catch(e){toast('Live collection failed: '+e.message,'err');btn.disabled=false;btn.innerHTML=old;}}
+document.getElementById('upForm').addEventListener('submit',async ev=>{ev.preventDefault();
+const btn=document.getElementById('upBtn'),err=document.getElementById('upErr');err.textContent='';
+const file=document.getElementById('upFile').files[0];
+if(!file){err.textContent='Choose a file first — the .json produced by the collector.';return;}
+if(!file.size){err.textContent='That file is empty — nothing to analyze.';return;}
+const nm=file.name.toLowerCase();
+if(/\.(ps1|psm1|py|bat|cmd|sh|js|exe|dll|pdf|png|jpg|zip)$/.test(nm)){
+err.textContent=(nm.endsWith('.ps1')||nm.endsWith('.psm1'))
+?"That's the collector script, not its output. Run it to create audit.json — or click ⚡ Run live collection."
+:"That's not a JSON file. Upload the .json produced by Collect-SecureOpsAudit.ps1 — or click ⚡ Run live collection.";
+return;}
+let head='';try{head=(await file.slice(0,512).text()).replace(/^\uFEFF/,'').trimStart();}catch(e){}
+if(head&&head[0]!=='{'&&head[0]!=='['){
+err.textContent="File doesn't look like JSON (starts with '"+head.slice(0,20)+"'). Expected collector output: {\"hostname\": …}.";
+return;}
+btn.disabled=true;btn.innerHTML='<span class="spin"></span> Uploading…';
+try{const r=await fetch('/upload',{method:'POST',body:new FormData(ev.target)});
+if(r.redirected){location.href=r.url;return;}
+if(!r.ok)throw new Error(await r.text());
+}catch(e){err.textContent=String(e.message||e).slice(0,300);}
+btn.disabled=false;btn.textContent='Analyze file';});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/input|textarea|select/i.test(document.activeElement.tagName)){e.preventDefault();document.getElementById('q').focus();}});
+filterCards();
+// timeline: green=4624, red=4625 bucketed by order
+(function(){const ev={{ events|tojson }};const el=document.getElementById('tl');if(!ev.length){el.innerHTML='<small style=color:var(--mut)>No events in this audit — run collector as Admin.</small>';return;}
+const n=Math.min(30,ev.length),w=Math.ceil(ev.length/n);for(let i=0;i<ev.length;i+=w){const ch=ev.slice(i,i+w);
+const fails=ch.filter(e=>e.event_id==4625).length,oks=ch.filter(e=>e.event_id==4624).length;
+const d=document.createElement('div');const h=Math.max(6,Math.min(90,(fails+oks)*14));
+d.style.height=h+'px';d.title=fails+' failed / '+oks+' ok logons';d.style.background=fails?'#f87171':'#34d399';el.appendChild(d);}})();
+</script></body></html>

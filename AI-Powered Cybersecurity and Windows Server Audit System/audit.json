@@ -1,0 +1,137 @@
+{
+    "hostname":  "MONDEJARFAMILY",
+    "collected_at":  "2026-10-15T17:55:22.0008690+08:00",
+    "os":  {
+               "Caption":  "Microsoft Windows 11 Home Single Language",
+               "Version":  "10.0.26200",
+               "BuildNumber":  "26200",
+               "LastBootUpTime":  "\/Date(1792039409500)\/",
+               "OSArchitecture":  "64-bit"
+           },
+    "hotfixes":  [
+                     {
+                         "HotFixID":  "KB5127648",
+                         "InstalledOn":  {
+                                             "value":  "\/Date(1791907200000)\/",
+                                             "DateTime":  "Wednesday, 14 October 2026 12:00:00 am"
+                                         },
+                         "Description":  "Security Update"
+                     },
+                     {
+                         "HotFixID":  "KB5127647",
+                         "InstalledOn":  {
+                                             "value":  "\/Date(1791907200000)\/",
+                                             "DateTime":  "Wednesday, 14 October 2026 12:00:00 am"
+                                         },
+                         "Description":  "Security Update"
+                     },
+                     {
+                         "HotFixID":  "KB5127690",
+                         "InstalledOn":  {
+                                             "value":  "\/Date(1791907200000)\/",
+                                             "DateTime":  "Wednesday, 14 October 2026 12:00:00 am"
+                                         },
+                         "Description":  "Update"
+                     },
+                     {
+                         "HotFixID":  "KB5124009",
+                         "InstalledOn":  {
+                                             "value":  "\/Date(1790092800000)\/",
+                                             "DateTime":  "Wednesday, 23 September 2026 12:00:00 am"
+                                         },
+                         "Description":  "Update"
+                     },
+                     {
+                         "HotFixID":  "KB5054156",
+                         "InstalledOn":  {
+                                             "value":  "\/Date(1762963200000)\/",
+                                             "DateTime":  "Thursday, 13 November 2025 12:00:00 am"
+                                         },
+                         "Description":  "Update"
+                     }
+                 ],
+    "firewall":  [
+                     {
+                         "Name":  "Domain",
+                         "Enabled":  1,
+                         "DefaultInboundAction":  0
+                     },
+                     {
+                         "Name":  "Private",
+                         "Enabled":  1,
+                         "DefaultInboundAction":  0
+                     },
+                     {
+                         "Name":  "Public",
+                         "Enabled":  1,
+                         "DefaultInboundAction":  0
+                     }
+                 ],
+    "password_policy":  {
+                            "raw":  "Force user logoff how long after time expires?:       Never\nMinimum password age (days):                          0\nMaximum password age (days):                          42\nMinimum password length:                              0\nLength of password history maintained:                None\nLockout threshold:                                    10\nLockout duration (minutes):                           10\nLockout observation window (minutes):                 10\nComputer role:                                        WORKSTATION\nThe command completed successfully.\n"
+                        },
+    "users":  [
+                  {
+                      "Name":  "Administrator",
+                      "Enabled":  false,
+                      "LastLogon":  "\/Date(1686681463202)\/",
+                      "PasswordLastSet":  null,
+                      "PasswordExpires":  null
+                  },
+                  {
+                      "Name":  "DefaultAccount",
+                      "Enabled":  false,
+                      "LastLogon":  null,
+                      "PasswordLastSet":  null,
+                      "PasswordExpires":  null
+                  },
+                  {
+                      "Name":  "Guest",
+                      "Enabled":  false,
+                      "LastLogon":  null,
+                      "PasswordLastSet":  null,
+                      "PasswordExpires":  null
+                  },
+                  {
+                      "Name":  "monde",
+                      "Enabled":  true,
+                      "LastLogon":  null,
+                      "PasswordLastSet":  "\/Date(1721047522053)\/",
+                      "PasswordExpires":  null
+                  },
+                  {
+                      "Name":  "RichardMondejar",
+                      "Enabled":  true,
+                      "LastLogon":  "\/Date(1789649707684)\/",
+                      "PasswordLastSet":  "\/Date(1721116719803)\/",
+                      "PasswordExpires":  null
+                  },
+                  {
+                      "Name":  "WDAGUtilityAccount",
+                      "Enabled":  false,
+                      "LastLogon":  null,
+                      "PasswordLastSet":  "\/Date(1686678982995)\/",
+                      "PasswordExpires":  "\/Date(1690307782995)\/"
+                  },
+                  {
+                      "Name":  "WsiAccount",
+                      "Enabled":  false,
+                      "LastLogon":  "\/Date(1772886678118)\/",
+                      "PasswordLastSet":  "\/Date(1772886678001)\/",
+                      "PasswordExpires":  null
+                  }
+              ],
+    "groups":  [
+                   {
+                       "group":  "Administrators",
+                       "members":  [
+                                       "MondejarFamily\\Administrator",
+                                       "MONDEJARFAMILY\\monde",
+                                       "MondejarFamily\\RichardMondejar"
+                                   ]
+                   }
+               ],
+    "events":  [
+
+               ]
+}
